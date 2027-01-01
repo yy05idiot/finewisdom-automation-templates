@@ -1,0 +1,108 @@
+openapi: 3.0.3
+info:
+  title: Finewisdom Social & E-Commerce Data API
+  version: "3.0.0"
+  description: >
+    Unified read-only API for 23 social media & China e-commerce platforms (210 endpoints) with one token.
+    Pay per successful call (¥0.1-0.3 CNY); failed/empty calls auto-refunded; 20 free calls on signup at https://finewisdom.top/console/.
+servers:
+  - url: https://finewisdom.top
+paths:
+  /api:
+    get:
+      operationId: finewisdom_call
+      summary: Call any of 210 Finewisdom social media & e-commerce endpoints
+      description: >
+        Unified GET endpoint. Pass `method` (e.g. xhs_note_search, xhs_note_comments, pgy_author_info,
+        douyin_keyword_search, douyin_product_detail_v4, hongguo_toplist, wechat_mp_article_stats,
+        tiktok_shop_hot_products, item_search_img_1688, pdd_subsidy_check) and its parameters.
+        Pass your token in query `token` or header `X-FW-Token`.
+      parameters:
+        - name: token
+          in: query
+          required: true
+          description: Your Finewisdom API token (get 20 free calls at https://finewisdom.top/console/)
+          schema:
+            type: string
+        - name: method
+          in: query
+          required: true
+          description: Endpoint method name from https://finewisdom.top/catalog.json
+          schema:
+            type: string
+            enum:
+              - xhs_note_search
+              - xhs_note_detail
+              - xhs_note_comments
+              - pgy_kol_list
+              - pgy_author_info
+              - pgy_promotion_cost
+              - pgy_fans_tags
+              - douyin_keyword_search
+              - douyin_post_comments
+              - douyin_product_detail_v4
+              - wechat_mp_article_stats
+              - channels_search_videos
+              - hongguo_toplist
+              - weibo_hot_search
+              - zhihu_hot_list
+              - bili_hot_search
+              - tiktok_shop_hot_products
+              - item_search_img_1688
+              - item_get_1688
+              - pdd_subsidy_check
+        - name: keyword
+          in: query
+          required: false
+          description: Search keyword (for search methods)
+          schema:
+            type: string
+        - name: note_id
+          in: query
+          required: false
+          description: Xiaohongshu note ID
+          schema:
+            type: string
+        - name: user_id
+          in: query
+          required: false
+          description: Creator / KOL user ID (e.g. PGY user_id)
+          schema:
+            type: string
+        - name: board
+          in: query
+          required: false
+          description: Hongguo board type (hot, followed, prestige, etc.)
+          schema:
+            type: string
+        - name: url
+          in: query
+          required: false
+          description: Article URL or image URL (e.g. wechat_mp_article_stats or item_search_img_1688)
+          schema:
+            type: string
+        - name: region
+          in: query
+          required: false
+          description: Region code (e.g. US for tiktok_shop_hot_products)
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          description: Page number (default 1)
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: JSON response containing status ("success" or "error") and data payload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  data:
+                    type: object

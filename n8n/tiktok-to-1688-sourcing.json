@@ -1,0 +1,137 @@
+{
+  "name": "Finewisdom — TikTok Shop Hot Products to 1688 Reverse-Image Sourcing",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://finewisdom.top/api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.FINEWISDOM_TOKEN }}"
+            },
+            {
+              "name": "method",
+              "value": "tiktok_shop_hot_products"
+            },
+            {
+              "name": "region",
+              "value": "US"
+            },
+            {
+              "name": "count",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "2",
+      "name": "Fetch TikTok Shop US Hot Products",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data || {};\nconst list = Array.isArray(data) ? data : (data.products || data.items || data.list || []);\nreturn list.slice(0, 5).map(p => ({ json: { title: p.title || p.name || '', image_url: p.image || p.cover || p.img_url || '', price: p.price || '' } })).filter(x => x.json.image_url);"
+      },
+      "id": "3",
+      "name": "Extract Top 5 Product Images",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://finewisdom.top/api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.FINEWISDOM_TOKEN }}"
+            },
+            {
+              "name": "method",
+              "value": "item_search_img_1688"
+            },
+            {
+              "name": "imgid",
+              "value": "={{ $json.image_url }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "4",
+      "name": "1688 Reverse-Image Factory Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch TikTok Shop US Hot Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch TikTok Shop US Hot Products": {
+      "main": [
+        [
+          {
+            "node": "Extract Top 5 Product Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Top 5 Product Images": {
+      "main": [
+        [
+          {
+            "node": "1688 Reverse-Image Factory Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
